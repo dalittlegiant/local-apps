@@ -229,12 +229,23 @@ with tab_tri:
                         st.info("Tick the ✖ column on rows to delete.")
 
         # Details view: data_editor cells collapse line breaks, so the
-        # full text lives here — one expander per (filtered) record,
-        # breaks preserved, with a button reopening the full edit form.
+        # full text lives here — one expander per record, breaks
+        # preserved, with a button reopening the full edit form.
+        # Paginated (2026-12-18): latest 3 first (rows already come
+        # back meeting_date/id DESC), More reveals 10 at a time, and
+        # changing any filter/search resets to 3 — search above still
+        # covers every record, pagination only limits what's rendered.
         st.subheader("📖 Details & edit")
-        st.caption("Full detail with line breaks as typed. "
-                   "✏️ Edit reopens the record in the full form.")
-        for r in rows:
+        sig = (fp, fd, fa, ff, fs)
+        if st.session_state.get(P + "details_sig") != sig:
+            st.session_state[P + "details_sig"] = sig
+            st.session_state[P + "details_limit"] = 3
+        limit = st.session_state.get(P + "details_limit", 3)
+        shown = rows[:limit]
+        st.caption(f"Showing latest {len(shown)} of {len(rows)} — full "
+                   "detail with line breaks as typed. ✏️ Edit reopens "
+                   "the record in the full form.")
+        for r in shown:
             with st.expander(f"#{r['id']} · {r['title']} — {r['project']}"):
                 st.caption(f"{r['meeting_date']} · "
                            f"{r['stakeholder'] or '—'} · "
@@ -253,6 +264,11 @@ with tab_tri:
                     st.caption("(no technical notes)")
                 if st.button("✏️ Edit in form", key=f"{P}editbtn_{r['id']}"):
                     _edit_dialog(con, r)
+        if limit < len(rows):
+            if st.button(f"⬇️ Show 10 more ({len(rows) - limit} remaining)",
+                         key=P + "details_more"):
+                st.session_state[P + "details_limit"] = limit + 10
+                st.rerun()
     else:
         with st.container(border=True):
             st.subheader("📭 No items here yet")

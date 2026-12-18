@@ -78,7 +78,10 @@ Check / Feasible (Confirmed) / Not Feasible (Blocked) / Completed),
   line breaks. Edit-dialog widget keys are per-record (`mt9_edit_<id>_*`)
   and cleared on save/cancel so reopening always shows stored values;
   the dialog validates project/title itself (`update_requirement` does
-  not).
+  not). Details list is paginated: latest 3 first (rows come back
+  `meeting_date`/`id` DESC), ⬇️ Show 10 more reveals 10 at a time, and
+  changing any filter/search resets to 3 — search still covers all
+  records, pagination only limits rendering (2026-12-18).
 - Minutes scopes: one meeting date or one dashboard.
 
 ## Testing
