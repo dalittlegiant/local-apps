@@ -42,7 +42,10 @@ PAC_TIMEOUT = 600          # seconds for a single pac unpack/pack run
 PAC_VERSION_TIMEOUT = 30   # seconds for `pac --version`
 # Legacy default: the original Power App profile. New code should use
 # PROFILES / get_suffixes() so PBIP and generic folders are scanned too.
-SCAN_SUFFIXES = (".pa.yaml", ".json")
+# 2026-11-03: .fx.yaml added — pac parses .fx.yaml (its PA3003 errors cite
+# Screen1.fx.yaml), so excluding it meant formula values were never masked
+# or unmasked; the power-app profile must cover both yaml formats.
+SCAN_SUFFIXES = (".pa.yaml", ".fx.yaml", ".json")
 POWER_APP_SUFFIXES = SCAN_SUFFIXES
 PBIP_SUFFIXES = (".tmdl", ".json", ".pbip")
 GENERIC_SUFFIXES = (".txt", ".md", ".yaml", ".yml", ".json", ".tmdl",
@@ -243,7 +246,7 @@ def scan_files(sources_dir, suffixes=None):
     """All files matching ``suffixes`` under ``sources_dir``, recursive.
 
     ``suffixes`` defaults to the Power App profile (``.pa.yaml`` /
-    ``.json``) for backward compatibility; pass
+    ``.fx.yaml`` / ``.json``) for backward compatibility; pass
     ``get_suffixes(profile)`` for PBIP / generic / custom projects.
     The mapping file itself is excluded by name, defensively, in case one
     ever lands inside a sources folder. Raises PacError for a bad folder.

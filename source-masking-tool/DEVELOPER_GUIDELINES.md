@@ -25,8 +25,10 @@ Project type is chosen in the UI before masking; every scan/mask/unmask/
 diff/leftover call passes that profile's suffixes through
 `masking_core.get_suffixes(profile)`:
 
-- `power-app` — `.pa.yaml`, `.json`; only profile that uses `pac`
+- `power-app` — `.pa.yaml`, `.fx.yaml`, `.json`; only profile that uses `pac`
   Unpack/Pack. Default for backward compatibility in core calls.
+  (2026-11-03: `.fx.yaml` added — pac parses `.fx.yaml`, so excluding it
+  meant formula values were never masked or unmasked.)
 - `pbip` — `.tmdl`, `.json`, `.pbip`; no pac. Point the sources folder
   at a COPY of the PBIP project folder (.pbip + .SemanticModel + .Report).
   After unmasking, open it in Power BI Desktop to refresh/test/publish.
@@ -48,10 +50,10 @@ will look added/removed under another. Snapshot records its suffixes.
 - **Path validation before subprocess**: unpack requires an existing
   `.msapp` file; pack requires an existing sources folder and a `.msapp`
   output path (parents auto-created). Typos fail fast, in plain language.
-- **Masking = exact-text replacement** on `*.pa.yaml` / `*.json` files,
-  recursive, longest-real-value-first (so `Table` never half-eats
-  `TableName`). Files are rewritten only when changed; BOMs are preserved;
-  encoding fallback is utf-8 → cp1252 → latin-1. Other suffixes
+- **Masking = exact-text replacement** on `*.pa.yaml` / `*.fx.yaml` /
+  `*.json` files, recursive, longest-real-value-first (so `Table` never
+  half-eats `TableName`). Files are rewritten only when changed; BOMs are
+  preserved; encoding fallback is utf-8 → cp1252 → latin-1. Other suffixes
   (`.txt`, binaries) are never touched.
 - **Verification is built into the UI**: after masking, real-value counts
   must be 0; after unmasking, masked-value counts must be 0. Leftovers mean
