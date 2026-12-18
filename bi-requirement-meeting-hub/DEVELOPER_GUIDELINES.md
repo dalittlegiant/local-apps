@@ -20,8 +20,8 @@ bi-requirement-meeting-hub/
 │                           # (canonical copy lives in knowledge-snippet-vault/)
 ├── storage/                # legacy meetings.db (import-once, then untouched;
 │                           # gitignored, never committed)
-├── tests/run_tests.py      # 23 checks, no Streamlit needed
-└── requirements.txt
+├── tests/run_tests.py      # 26 checks, no Streamlit needed
+└── requirements.txt        # streamlit>=1.37 (st.dialog edit form)
 ```
 
 `app.py` inserts its own directory into `sys.path`; session keys use the
@@ -62,12 +62,23 @@ Check / Feasible (Confirmed) / Not Feasible (Blocked) / Completed),
   (Change/Remove × Feasible/Completed), (b) Suggestions Under Feasibility
   Review, (c) Not Feasible with a polite technical explanation from
   `technical_notes`, (d) Open / To Confirm.
+- `html_lines(text)` — escape user text + `\n` → `<br>` so detail/notes
+  render with their line breaks (markdown and `st.data_editor` cells
+  both collapse them).
 
 ## App-specific conventions
 
-- Triage board edits go through an explicit Save (diffed by `id`); deletion
-  is a two-step tick + button. This in-place `st.data_editor` is the app's
-  edit/resume UI (verified discoverable — no separate resume panel needed).
+- Triage board: `st.data_editor` stays for quick cell triage (explicit
+  Save, diffed by `id`; deletion is two-step tick + button). Below it,
+  📖 Details & edit shows one expander per filtered record with detail /
+  technical notes rendered via `html_lines` (line breaks preserved), and
+  ✏️ Edit reopens the record in an `st.dialog` with the full Capture-style
+  form (big text areas). Added 2026-12-18 after Kong's real-use feedback:
+  Excel-style-only editing was inconvenient and cell display collapsed
+  line breaks. Edit-dialog widget keys are per-record (`mt9_edit_<id>_*`)
+  and cleared on save/cancel so reopening always shows stored values;
+  the dialog validates project/title itself (`update_requirement` does
+  not).
 - Minutes scopes: one meeting date or one dashboard.
 
 ## Testing
@@ -75,10 +86,11 @@ Check / Feasible (Confirmed) / Not Feasible (Blocked) / Completed),
 `python3 tests/run_tests.py` (temp DBs + isolated temp workspace dir, never
 touches real storage) covers: CRUD, all filters + search, enum validation,
 minutes grouping/counts, polite blocked-reason phrasing, all three output
-formats, empty scope, central-DB delegation, legacy `meetings.db` import
+formats, empty scope, `html_lines` escaping/line breaks, central-DB
+delegation, legacy `meetings.db` import
 (rows + ids preserved, idempotent), update round-trip on the central DB.
-`AppTest` boot verified for `app.py` (0 errors; triage board editor
-renders when rows exist).
+`AppTest` boot verified for `app.py` (0 errors; triage board editor,
+details expanders and edit dialog render when rows exist).
 
 ## Future work
 

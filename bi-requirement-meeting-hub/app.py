@@ -1,7 +1,9 @@
 """App 9 — BI Requirement & Meeting Hub.
 
 1. Structured requirement capture stored in local SQLite.
-2. Interactive triage board (filter + edit + delete via st.data_editor).
+2. Interactive triage board: filters, quick cell edits via st.data_editor,
+   a details view that preserves line breaks, and a full-form edit dialog
+   (same fields as Capture) for reopening a record.
 3. One-click meeting minutes & follow-up generator (Markdown / Email /
    Teams), grouped into confirmed / under review / not feasible / open.
 
@@ -40,6 +42,76 @@ def _con():
         st.session_state[P + "con"] = workspace_db.open_workspace(
             Path(__file__).resolve().parent)
     return st.session_state[P + "con"]
+
+
+_EDIT_FIELDS = ("project", "meeting_date", "stakeholder", "action_type",
+                "feasibility", "title", "detail", "tech")
+
+
+def _clear_edit_state(rid):
+    # Keyed widgets keep their session value over `value=`; drop them on
+    # save/cancel so reopening always shows the stored record.
+    for f in _EDIT_FIELDS:
+        st.session_state.pop(f"{P}edit_{rid}_{f}", None)
+
+
+@st.dialog("✏️ Edit requirement")
+def _edit_dialog(con, row):
+    """Reopen a record in the full Capture-style form for editing."""
+    rid = row["id"]
+    try:
+        mdate = date.fromisoformat(row["meeting_date"])
+    except (ValueError, TypeError):
+        mdate = date.today()
+    with st.form(P + f"edit_form_{rid}"):
+        c1, c2 = st.columns(2)
+        with c1:
+            project = st.text_input("Project / Dashboard *",
+                                    value=row["project"],
+                                    key=f"{P}edit_{rid}_project")
+            meeting_date = st.date_input("Meeting date", value=mdate,
+                                         key=f"{P}edit_{rid}_meeting_date")
+            stakeholder = st.text_input("Stakeholder",
+                                        value=row["stakeholder"] or "",
+                                        key=f"{P}edit_{rid}_stakeholder")
+        with c2:
+            action_type = st.selectbox(
+                "Action type", core.ACTION_TYPES,
+                index=(core.ACTION_TYPES.index(row["action_type"])
+                       if row["action_type"] in core.ACTION_TYPES else 0),
+                key=f"{P}edit_{rid}_action_type")
+            feasibility = st.selectbox(
+                "Feasibility status", core.FEASIBILITY,
+                index=(core.FEASIBILITY.index(row["feasibility_status"])
+                       if row["feasibility_status"] in core.FEASIBILITY
+                       else 0),
+                key=f"{P}edit_{rid}_feasibility")
+        title = st.text_input("Title *", value=row["title"],
+                              key=f"{P}edit_{rid}_title")
+        detail = st.text_area("Detail", value=row["detail"] or "", height=180,
+                              key=f"{P}edit_{rid}_detail")
+        tech = st.text_area("Technical notes",
+                            value=row["technical_notes"] or "", height=180,
+                            key=f"{P}edit_{rid}_tech")
+        if st.form_submit_button("💾 Save changes", type="primary"):
+            if not project.strip() or not title.strip():
+                st.error("⚠️ Project and title are required.")
+            else:
+                core.update_requirement(con, rid, {
+                    "project": project.strip(),
+                    "meeting_date": meeting_date.isoformat(),
+                    "stakeholder": stakeholder.strip(),
+                    "action_type": action_type,
+                    "feasibility_status": feasibility,
+                    "title": title.strip(),
+                    "detail": detail.strip(),
+                    "technical_notes": tech.strip(),
+                })
+                _clear_edit_state(rid)
+                st.rerun()
+    if st.button("Cancel", key=f"{P}edit_{rid}_cancel"):
+        _clear_edit_state(rid)
+        st.rerun()
 
 
 st.title("🤝 BI Requirement & Meeting Hub")
@@ -108,8 +180,9 @@ with tab_tri:
         action_type=None if fa == "(all)" else fa,
         feasibility_status=None if ff == "(all)" else ff,
         search=fs)
-    st.caption(f"{len(rows)} item(s). Edit cells directly, then Save. "
-               "Tick ✖ to mark rows for deletion.")
+    st.caption(f"{len(rows)} item(s). Edit cells directly for quick triage, "
+               "then Save. Tick ✖ to mark rows for deletion. "
+               "For full text and form editing, open 📖 Details & edit below.")
 
     if rows:
         with st.container(border=True):
@@ -154,6 +227,32 @@ with tab_tri:
                         st.rerun()
                     else:
                         st.info("Tick the ✖ column on rows to delete.")
+
+        # Details view: data_editor cells collapse line breaks, so the
+        # full text lives here — one expander per (filtered) record,
+        # breaks preserved, with a button reopening the full edit form.
+        st.subheader("📖 Details & edit")
+        st.caption("Full detail with line breaks as typed. "
+                   "✏️ Edit reopens the record in the full form.")
+        for r in rows:
+            with st.expander(f"#{r['id']} · {r['title']} — {r['project']}"):
+                st.caption(f"{r['meeting_date']} · "
+                           f"{r['stakeholder'] or '—'} · "
+                           f"{r['action_type']} · {r['feasibility_status']}")
+                st.markdown("**Detail**")
+                if r["detail"]:
+                    st.markdown(core.html_lines(r["detail"]),
+                                unsafe_allow_html=True)
+                else:
+                    st.caption("(no detail)")
+                st.markdown("**Technical notes**")
+                if r["technical_notes"]:
+                    st.markdown(core.html_lines(r["technical_notes"]),
+                                unsafe_allow_html=True)
+                else:
+                    st.caption("(no technical notes)")
+                if st.button("✏️ Edit in form", key=f"{P}editbtn_{r['id']}"):
+                    _edit_dialog(con, r)
     else:
         with st.container(border=True):
             st.subheader("📭 No items here yet")

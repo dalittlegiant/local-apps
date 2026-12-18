@@ -8,6 +8,7 @@ Storage is the central workspace DB (``workspace_master.db``) via
 is imported once on first run and then left untouched.
 """
 
+import html as _html
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -133,6 +134,18 @@ def distinct(con: sqlite3.Connection, column: str) -> list[str]:
         f"SELECT DISTINCT {column} FROM requirements WHERE {column} != '' "
         f"ORDER BY {column}").fetchall()
     return [r[0] for r in rows]
+
+
+def html_lines(text: str) -> str:
+    """Escape user text for HTML display, preserving line breaks.
+
+    ``st.markdown`` collapses single newlines and ``st.data_editor``
+    cells hide them entirely, so detail/notes typed with line breaks
+    in Capture must go through this to render with those breaks in
+    the triage details view. Escaping first keeps user text inert
+    (no markdown/HTML injection from requirement text).
+    """
+    return _html.escape(text or "").replace("\n", "<br>")
 
 
 # ------------------------------------------------------------ minutes

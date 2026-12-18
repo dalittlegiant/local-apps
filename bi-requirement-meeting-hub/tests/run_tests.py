@@ -96,6 +96,13 @@ mins0 = core.generate_minutes([], "nothing")
 check("empty minutes", mins0["counts"]["confirmed"] == 0
       and "0 item(s)" in mins0["markdown"])
 
+# --- html_lines (triage details view: line breaks preserved) --------------
+check("html_lines breaks",
+      core.html_lines("line one\nline two") == "line one<br>line two")
+check("html_lines escapes",
+      core.html_lines("<b>x</b> & y") == "&lt;b&gt;x&lt;/b&gt; &amp; y")
+check("html_lines empty", core.html_lines("") == "" and core.html_lines(None) == "")
+
 # --- central workspace DB -------------------------------------------------
 import workspace_db  # noqa: E402
 
