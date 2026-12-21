@@ -30,6 +30,12 @@ try:
 except Exception:
     pass  # running inside the suite launcher — page config owned by launcher.py
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("governance")
+except Exception:
+    pass  # theme is cosmetic; never block the app
+
 P = "smk_"
 STORAGE = Path(__file__).resolve().parent / "storage"
 APP_DIR = Path(__file__).resolve().parent
@@ -108,7 +114,7 @@ def editor_frame():
     return pd.DataFrame(rows, columns=["Real value", "Masked value"])
 
 
-st.title("🎭 Source Masking Tool")
+st.title("Source *Masking* Tool")
 st.caption("Mask → GitHub + AI revision → unmask → finish per project type. "
            "Everything here runs on this machine; only the masked sources "
            "ever leave it, when you upload them yourself.")
@@ -205,7 +211,7 @@ with st.container(border=True):
                               key=P + "msapp_up")
         st.caption("The upload is staged to a temporary file only for the "
                    "unpack run — it is not kept by the app.")
-    if st.button("📦 Unpack", key=P + "unpack_btn"):
+    if st.button("Unpack", key=P + "unpack_btn"):
         try:
             if not sources.strip():
                 raise core.PacError("Please enter the sources folder path above.")
@@ -249,7 +255,7 @@ with st.container(border=True):
         key=P + f"map_editor_v{ver}")
     c1, c2, c3 = st.columns(3)
     with c1:
-        if st.button("💾 Save mapping", key=P + "map_save"):
+        if st.button("Save mapping", key=P + "map_save"):
             try:
                 new_map, bad = {}, []
                 for _, row in edited.iterrows():
@@ -283,7 +289,7 @@ with st.container(border=True):
     with c2:
         map_up = st.file_uploader("Load mapping JSON", type=["json"],
                                   key=P + "map_json_up")
-        if st.button("📥 Load this JSON into the editor", key=P + "map_load"):
+        if st.button("Load this JSON into the editor", key=P + "map_load"):
             try:
                 if map_up is None:
                     raise core.PacError("Please choose a mapping JSON file first.")
@@ -306,7 +312,7 @@ with st.container(border=True):
             st.rerun()
     with c3:
         st.download_button(
-            "📤 Download current mapping as JSON",
+            "Download current mapping as JSON",
             data=json.dumps(mapping_dict(), indent=2, ensure_ascii=False),
             file_name="mapping.json", mime="application/json",
             key=P + "map_dl")
@@ -318,7 +324,7 @@ with st.container(border=True):
              "have the pristine sources. The backup stays on this machine.")
     c4, c5 = st.columns(2)
     with c4:
-        if st.button("🔍 Dry run — preview what masking would change",
+        if st.button("Dry run — preview what masking would change",
                      key=P + "mask_dry"):
             try:
                 if not sources.strip():
@@ -336,7 +342,7 @@ with st.container(border=True):
                 set_status("mask", "error", str(exc))
             st.rerun()
     with c5:
-        if st.button("🎭 Mask now", key=P + "mask_btn"):
+        if st.button("Mask now", key=P + "mask_btn"):
             try:
                 if not sources.strip():
                     raise core.PacError("Please enter the sources folder path above.")
@@ -412,7 +418,7 @@ with st.container(border=True):
         if leftover["findings"]:
             st.dataframe(leftover["findings"], use_container_width=True,
                          hide_index=True)
-            if st.button("➕ Add distinct leftovers to the mapping editor",
+            if st.button("Add distinct leftovers to the mapping editor",
                          key=P + "leftover_add"):
                 added = 0
                 cur = mapping_dict()
@@ -440,7 +446,7 @@ with st.container(border=True):
                              placeholder="e.g. company-standard")
     tc1, tc2, tc3 = st.columns(3)
     with tc1:
-        if st.button("💾 Save current mapping as template", key=P + "tpl_save"):
+        if st.button("Save current mapping as template", key=P + "tpl_save"):
             try:
                 core.save_template(STORAGE, tpl_name, mapping_dict())
                 set_status("mask", "success",
@@ -452,7 +458,7 @@ with st.container(border=True):
     with tc2:
         sel = st.selectbox("Saved templates", existing or ["(none yet)"],
                            key=P + "tpl_sel")
-        if st.button("📥 Load template into editor", key=P + "tpl_load"):
+        if st.button("Load template into editor", key=P + "tpl_load"):
             try:
                 if not existing:
                     raise core.PacError("No templates saved yet.")
@@ -467,7 +473,7 @@ with st.container(border=True):
                 set_status("mask", "error", str(exc))
             st.rerun()
     with tc3:
-        if st.button("🗑️ Delete template", key=P + "tpl_del"):
+        if st.button("Delete template", key=P + "tpl_del"):
             try:
                 if not existing:
                     raise core.PacError("No templates saved yet.")
@@ -531,7 +537,7 @@ with st.container(border=True):
     diff_up = st.file_uploader(
         "Or load a different mapping JSON for the orphan check (optional)",
         type=["json"], key=P + "diff_map_up")
-    if st.button("🔍 Compare against masked baseline", key=P + "diff_btn"):
+    if st.button("Compare against masked baseline", key=P + "diff_btn"):
         try:
             mapping = _load_diff_mapping()
             snap = core.load_snapshot(
@@ -606,7 +612,7 @@ with st.container(border=True):
         type=["json"], key=P + "unmap_up")
     c6, c7 = st.columns(2)
     with c6:
-        if st.button("🔍 Preview restore (dry run)", key=P + "unmask_dry"):
+        if st.button("Preview restore (dry run)", key=P + "unmask_dry"):
             try:
                 mapping = _load_unmask_mapping()
                 rrep = core.rename_paths(
@@ -673,7 +679,7 @@ with st.container(border=True):
         help="The new .msapp is built from the (unmasked) sources folder "
              "above. Use a new filename so the original stays untouched.",
         key=P + "pack_out")
-    if st.button("📦 Pack / Finish", key=P + "pack_btn"):
+    if st.button("Pack / Finish", key=P + "pack_btn"):
         try:
             if current_profile() == "pbip":
                 set_status("pack", "info",

@@ -22,6 +22,8 @@ from lib.csv_loader import (
     read_hr_excel, read_table_upload,
 )
 from lib.rules_engine import (
+
+
     check_unmapped_master_data, compute_deltas, gap_analysis,
     sample_exceptions, sample_rule_book, sample_store_master, simulate_rls,
 )
@@ -57,6 +59,13 @@ def _warn_unmapped(new_pos: list[str], new_dept: list[str]) -> None:
             + "\n".join(details)
         )
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("governance")
+except Exception:
+    pass
+
+
 
 _init()
 
@@ -70,13 +79,13 @@ with st.sidebar:
     map_pos = st.text_input("HR column → Position", value=POS, key="sec_map_pos")
 schema_mapping = {EMAIL: map_email.strip(), DEPT: map_dept.strip(), POS: map_pos.strip()}
 
-st.title("🛡️ Security Command Center")
+st.title("Security *Command* Center")
 st.caption("Local-only governance: access rules · personnel deltas · audit & gap analysis. "
            "Platform-agnostic — Power BI, file shares, or any asset model. Nothing leaves this machine.")
 
 tab_rls, tab_delta, tab_audit, tab_query = st.tabs(
-    ["🔐 Rule Engine", "🔄 Delta Tracking", "📋 Access Audit & Gap Analysis",
-     "🔍 Access Query Tool"]
+    ["Rule Engine", "Delta Tracking", "Access Audit & Gap Analysis",
+     "Access Query Tool"]
 )
 
 # ------------------------------------------------------- TAB 1: RULES ---
@@ -176,7 +185,7 @@ with tab_delta:
                                               type=["csv", "xlsx", "xls"],
                                               key="sec_delta_rules")
 
-    if st.button("🔍 Compare", type="primary", key="sec_delta_go"):
+    if st.button("Compare", type="primary", key="sec_delta_go"):
         if not old_up or not new_up:
             st.error("Please upload both the previous and the new HR list.")
         else:

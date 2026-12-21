@@ -31,6 +31,12 @@ try:
 except Exception:
     pass  # running inside the suite launcher — page config owned by launcher.py
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("bi")
+except Exception:
+    pass
+
 P = "san6_"
 
 
@@ -39,7 +45,7 @@ def _sources() -> list:
     return st.session_state.setdefault(P + "sources", [])
 
 
-st.title("🧹 Messy Excel Sanitizer")
+st.title("Messy Excel *Sanitizer*")
 st.caption("Merge messy human-made workbooks into one clean master dataset — "
            "100% local.")
 
@@ -129,7 +135,7 @@ with st.container(border=True):
 
 # ------------------------------------------------------- 3. run
 st.header("④ Run & export")
-if st.button("⚙️ Sanitize & concatenate", type="primary", key=P + "go"):
+if st.button("Sanitize & concatenate", type="primary", key=P + "go"):
     ok_frames, report, all_notes = [], [], set()
     for s in sources:
         lname = s["name"].lower()

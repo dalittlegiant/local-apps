@@ -33,6 +33,12 @@ try:
 except Exception:
     pass  # running inside the suite launcher — page config owned by launcher.py
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("design")
+except Exception:
+    pass
+
 P = "ppt4_"
 
 
@@ -43,14 +49,14 @@ def _init():
 
 _init()
 
-st.title("📽️ Automated PowerPoint & Playbook Builder")
+st.title("Automated PowerPoint & *Playbook* Builder")
 st.caption("Annotated screenshots, data-dictionary slides, and {{tag}} "
            "mail-merge — 100% local via python-pptx + Pillow.")
 
 tab1, tab2, tab3 = st.tabs([
-    "🖼️ Annotated Screenshot Builder",
-    "📊 Data Dictionary to Slides",
-    "✉️ Slide Cloner (Mail-Merge)",
+    "Annotated Screenshot Builder",
+    "Data Dictionary to Slides",
+    "Slide Cloner (Mail-Merge)",
 ])
 
 # ============================================================ TAB 1 ===
@@ -114,7 +120,7 @@ with tab1:
                 st.image(core.annotate_screenshot(img, callouts),
                          use_container_width=True)
 
-                if st.button("➕ Add slide to deck", type="primary",
+                if st.button("Add slide to deck", type="primary",
                              key=P + "add_slide"):
                     buf = io.BytesIO()
                     core.annotate_screenshot(img, callouts).save(buf, format="PNG")
@@ -142,12 +148,12 @@ with tab1:
                         prs, Image.open(io.BytesIO(s["png"])), s["steps"],
                         title=s["title"])
                 st.download_button(
-                    "💾 Save playbook_deck.pptx", core.prs_to_bytes(prs),
+                    "Save playbook_deck.pptx", core.prs_to_bytes(prs),
                     "playbook_deck.pptx",
                     "application/vnd.openxmlformats-officedocument."
                     "presentationml.presentation", key=P + "dl_deck_file")
         with c2:
-            if st.button("🗑️ Clear deck", key=P + "clear_deck"):
+            if st.button("Clear deck", key=P + "clear_deck"):
                 st.session_state[P + "deck"] = []
                 st.rerun()
     else:
@@ -194,7 +200,7 @@ with tab2:
                                    key=P + "dd_prefix")
             tpl2 = st.file_uploader("Corporate .pptx template (optional)",
                                     type=["pptx"], key=P + "dd_template")
-            if st.button("⚙️ Generate slides", type="primary", key=P + "dd_go"):
+            if st.button("Generate slides", type="primary", key=P + "dd_go"):
                 if not cols:
                     st.error("Pick at least one column.")
                 else:
@@ -280,7 +286,7 @@ with tab3:
                         if missing:
                             st.warning("Dataset has no column for tag(s): "
                                        + ", ".join(missing) + " — they will stay as-is.")
-                        if st.button("⚙️ Generate merged deck", type="primary",
+                        if st.button("Generate merged deck", type="primary",
                                      key=P + "mm_go"):
                             dataset = ddf.fillna("").astype(str).to_dict("records")
                             out = core.mail_merge(t_bytes, int(idx), dataset)

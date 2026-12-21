@@ -21,10 +21,19 @@ import streamlit.components.v1 as components
 
 from lib import drop_temp_dir, safe_extractall, sweep_stale_temp_dirs
 from lib.theme_builder import (
+
+
     FONT_FACES, PALETTES, apply_vco_standard, build_theme, default_settings,
     render_preview_html, scan_visual_jsons, standard_presets, theme_to_json,
     validate_theme,
 )
+
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("design")
+except Exception:
+    pass
+
 
 T = "thu_"  # widget/state prefix
 
@@ -77,11 +86,11 @@ def _settings() -> dict:
 
 _init()
 
-st.title("🎨 Power BI Theme & UI Studio")
+st.title("Power BI *Theme* & UI Studio")
 st.caption("Design a theme, watch the mockup update live, export theme.json — "
            "then standardize container formatting across a whole report.")
 
-tab_theme, tab_bulk = st.tabs(["🎨 Theme Generator", "🧱 Bulk Visual Editor"])
+tab_theme, tab_bulk = st.tabs(["Theme Generator", "Bulk Visual Editor"])
 
 # ==================================================== TAB 1: THEME ===
 with tab_theme:
@@ -263,7 +272,7 @@ with tab_bulk:
 
         with st.container(border=True):
             st.subheader("③ Preview & apply")
-            if st.button("🔍 Preview changes", key=T + "preview"):
+            if st.button("Preview changes", key=T + "preview"):
                 try:
                     any_change = False
                     for name, visual in visuals:
@@ -280,7 +289,7 @@ with tab_bulk:
                     st.error(f"⚠️ Could not preview changes: {e}")
 
             if T + "standard" in st.session_state:
-                if st.button("💾 Apply & download .zip", type="primary", key=T + "apply"):
+                if st.button("Apply & download .zip", type="primary", key=T + "apply"):
                     try:
                         buf = io.BytesIO()
                         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:

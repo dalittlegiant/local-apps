@@ -26,10 +26,16 @@ try:
 except Exception:
     pass  # running inside the suite launcher — page config owned by launcher.py
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("design")
+except Exception:
+    pass
+
 P = "sl13_"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-st.title("📱 Stlite Sandbox Builder")
+st.title("Stlite *Sandbox* Builder")
 st.caption("Export any local app as a single WebAssembly `.html` file — "
            "send it to your iPhone and run it in Safari, no Python needed.")
 
@@ -80,7 +86,7 @@ with st.container(border=True):
 
 with st.container(border=True):
     st.subheader("③ Generate")
-    if st.button("⚙️ Build sandbox HTML", type="primary", key=P + "build"):
+    if st.button("Build sandbox HTML", type="primary", key=P + "build"):
         reqs = detected_reqs + [e.strip() for e in extra.split(",") if e.strip()]
         reqs = list(dict.fromkeys(reqs))
         reqs = core.apply_wasm_substitutions(reqs)

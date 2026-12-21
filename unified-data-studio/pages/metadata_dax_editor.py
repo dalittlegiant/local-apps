@@ -23,6 +23,8 @@ import streamlit as st
 
 from lib import drop_temp_dir, safe_extractall, sweep_stale_temp_dirs
 from lib.tmdl_io import (
+
+
     apply_line_ops,
     build_edit_ops,
     detect_pbip_format,
@@ -34,6 +36,13 @@ from lib.tmdl_io import (
     to_markdown,
     validate_dax,
 )
+
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("bi")
+except Exception:
+    pass
+
 
 SS = "tmdl"
 
@@ -143,7 +152,7 @@ def _apply_all(per_file: dict[str, list]) -> dict[str, list[str]]:
 
 
 # ================================================================== UI
-st.title("📊 PBIP Metadata & DAX Editor")
+st.title("PBIP *Metadata* & DAX Editor")
 st.caption("Extract, edit, and save back TMDL metadata — lineageTag-safe by design.")
 
 s = _state()
@@ -156,7 +165,7 @@ with st.expander("① Load a PBIP model", expanded=not s["loaded"]):
         folder = st.text_input("PBIP project root path",
                                placeholder=r"C:\Projects\MyReport  or  /home/user/MyReport",
                                key="tmdl_folder")
-        if st.button("📂 Load model", type="primary", key="tmdl_load_folder"):
+        if st.button("Load model", type="primary", key="tmdl_load_folder"):
             try:
                 _load_folder(Path(folder.strip()).expanduser())
                 st.rerun()
@@ -164,7 +173,7 @@ with st.expander("① Load a PBIP model", expanded=not s["loaded"]):
                 st.error(f"⚠️ {e}")
     else:
         up = st.file_uploader("PBIP project as .zip", type=["zip"], key="tmdl_zip")
-        if up and st.button("📦 Load model", type="primary", key="tmdl_load_zip"):
+        if up and st.button("Load model", type="primary", key="tmdl_load_zip"):
             try:
                 _load_zip(up)
                 st.rerun()
@@ -172,7 +181,7 @@ with st.expander("① Load a PBIP model", expanded=not s["loaded"]):
                 st.error(f"⚠️ {e}")
             except zipfile.BadZipFile:
                 st.error("⚠️ That file is not a valid .zip.")
-        if s.get("zip_tmp") and st.button("🧹 Clear temporary files",
+        if s.get("zip_tmp") and st.button("Clear temporary files",
                                           key="tmdl_clear_tmp"):
             _drop_zip_tmp()
             n = sweep_stale_temp_dirs("pbip_")
@@ -266,7 +275,7 @@ with st.container(border=True):
             st.warning(f"DAX check: {w}")
         c1, c2 = st.columns([1, 4])
         with c1:
-            if st.button("📌 Stage name & DAX change", key="tmdl_stage_dax"):
+            if st.button("Stage name & DAX change", key="tmdl_stage_dax"):
                 clean_name = (new_name or "").strip()
                 dup = any(o is not mobj and o.kind == "measure"
                           and o.table == mobj.table and o.name == clean_name
@@ -308,7 +317,7 @@ with st.container(border=True):
     with fr2:
         repl_txt = st.text_input("Replace with", placeholder="[New Measure]",
                                  key="tmdl_fr_repl")
-    if st.button("🔁 Run Replace", key="tmdl_fr_run"):
+    if st.button("Run Replace", key="tmdl_fr_run"):
         if not (find_txt or "").strip():
             st.error("Enter the text to find.")
         else:
@@ -352,7 +361,7 @@ with st.container(border=True):
         with col_a:
             confirm = st.checkbox("I understand this rewrites the .tmdl files",
                                   key="tmdl_confirm")
-            if st.button("💾 Save all changes", type="primary",
+            if st.button("Save all changes", type="primary",
                          disabled=not confirm, key="tmdl_save"):
                 for fname, new_lines in new_lines_map.items():
                     meta = s["files"][fname]["meta"]

@@ -32,6 +32,12 @@ try:
 except Exception:
     pass  # running inside the suite launcher — page config owned by launcher.py
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("comms")
+except Exception:
+    pass  # theme is cosmetic; never block the app
+
 P = "mt9_"
 EDIT_COLS = ["id", "project", "meeting_date", "stakeholder", "action_type",
              "feasibility_status", "title", "detail", "technical_notes"]
@@ -93,7 +99,7 @@ def _edit_dialog(con, row):
         tech = st.text_area("Technical notes",
                             value=row["technical_notes"] or "", height=180,
                             key=f"{P}edit_{rid}_tech")
-        if st.form_submit_button("💾 Save changes", type="primary"):
+        if st.form_submit_button("Save changes", type="primary"):
             if not project.strip() or not title.strip():
                 st.error("⚠️ Project and title are required.")
             else:
@@ -114,12 +120,12 @@ def _edit_dialog(con, row):
         st.rerun()
 
 
-st.title("🤝 BI Requirement & Meeting Hub")
+st.title("BI Requirement & *Meeting Hub*")
 st.caption("Capture dashboard-review requests, triage feasibility, and "
            "generate stakeholder follow-ups — stored locally in SQLite.")
 
 tab_cap, tab_tri, tab_min = st.tabs(
-    ["📝 Capture", "🗂️ Triage Board", "📄 Minutes Generator"])
+    ["Capture", "Triage Board", "Minutes Generator"])
 
 # ========================================================== TAB 1 ===
 with tab_cap:
@@ -143,7 +149,7 @@ with tab_cap:
             tech = st.text_area("Technical notes",
                                 placeholder="If blocked: why (e.g. data siloed across domains). "
                                             "If feasible: implementation notes.")
-            if st.form_submit_button("💾 Save requirement", type="primary"):
+            if st.form_submit_button("Save requirement", type="primary"):
                 try:
                     rid = core.add_requirement(
                         _con(), project, meeting_date.isoformat(), stakeholder,
@@ -203,7 +209,7 @@ with tab_tri:
                 })
             b1, b2 = st.columns(2)
             with b1:
-                if st.button("💾 Save changes", type="primary", key=P + "save"):
+                if st.button("Save changes", type="primary", key=P + "save"):
                     orig = {r["id"]: r for r in rows}
                     n = 0
                     for _, row in edited.iterrows():
@@ -219,7 +225,7 @@ with tab_tri:
                     st.success(f"Updated {n} record(s).")
                     st.rerun()
             with b2:
-                if st.button("🗑️ Delete ticked", key=P + "del"):
+                if st.button("Delete ticked", key=P + "del"):
                     rids = edited.loc[edited["✖"], "id"].astype(int).tolist()
                     if rids:
                         core.delete_requirements(con, rids)
@@ -262,7 +268,7 @@ with tab_tri:
                                 unsafe_allow_html=True)
                 else:
                     st.caption("(no technical notes)")
-                if st.button("✏️ Edit in form", key=f"{P}editbtn_{r['id']}"):
+                if st.button("Edit in form", key=f"{P}editbtn_{r['id']}"):
                     _edit_dialog(con, r)
         if limit < len(rows):
             if st.button(f"⬇️ Show 10 more ({len(rows) - limit} remaining)",
@@ -300,7 +306,7 @@ with tab_min:
             st.markdown("1. Log requirements in the **📝 Capture** tab.\n"
                         "2. Pick a **Meeting date** or **Dashboard** scope above.\n"
                         "3. Click **✨ Generate minutes** for a grouped follow-up.")
-    elif st.button("✨ Generate minutes", type="primary", key=P + "gen"):
+    elif st.button("Generate minutes", type="primary", key=P + "gen"):
         st.session_state[P + "minutes"] = core.generate_minutes(rows, scope)
 
     mins = st.session_state.get(P + "minutes")

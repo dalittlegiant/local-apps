@@ -29,10 +29,16 @@ try:
 except Exception:
     pass  # running inside the suite launcher — page config owned by launcher.py
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("bi")
+except Exception:
+    pass
+
 P = "dq12_"
 BADGE = {"pass": "✅ PASS", "warning": "⚠️ WARNING", "fail": "🚫 FAIL"}
 
-st.title("🐶 Data Quality Watchdog")
+st.title("Data Quality *Watchdog*")
 st.caption("Validate raw files before they feed Power BI or your ETL — "
            "catch bad data at the gate, 100% local.")
 
@@ -106,7 +112,7 @@ opts = {"pk_cols": pk_cols,
 
 # ------------------------------------------------------------ run
 st.header("③ Report card")
-if st.button("🐶 Run health checks", type="primary", key=P + "go"):
+if st.button("Run health checks", type="primary", key=P + "go"):
     checks = core.run_checks(df, opts)
     flags = []
     if base_df is not None:

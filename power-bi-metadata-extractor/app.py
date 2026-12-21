@@ -26,6 +26,12 @@ st.set_page_config(
     layout="wide",
 )
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("bi")
+except Exception:
+    pass
+
 
 # ============================================================ .bim (JSON) ===
 def parse_bim(file_bytes: bytes) -> dict:
@@ -391,7 +397,7 @@ with st.sidebar:
     st.caption("Parsing happens locally — nothing is sent anywhere.")
 
 
-st.title("📊 Power BI Report Metadata Extractor")
+st.title("Power BI Report *Metadata* Extractor")
 st.caption(
     "Extract tables, columns and measures from `model.bim` (JSON) or TMDL "
     "(`definition/tables/*.tmdl`) into a documentation-ready Data Dictionary."

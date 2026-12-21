@@ -27,6 +27,12 @@ try:
 except Exception:
     pass  # running inside the suite launcher — page config owned by launcher.py
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("ai")
+except Exception:
+    pass
+
 P = "pp10_"
 
 
@@ -39,12 +45,12 @@ def _con():
     return st.session_state[P + "con"]
 
 
-st.title("🧠 AI Prompt & Privacy Hub")
+st.title("AI Prompt & *Privacy* Hub")
 st.caption("Write high-precision prompts systematically — and sanitize "
            "company data locally before anything touches a cloud LLM.")
 
 tab_build, tab_mask, tab_pack = st.tabs(
-    ["✍️ Prompt Builder", "🕵️ Data Masker", "📦 Repo Context Packer"])
+    ["Prompt Builder", "Data Masker", "Repo Context Packer"])
 
 # ========================================================== TAB 1 ===
 with tab_build:
@@ -59,7 +65,7 @@ with tab_build:
         for name, label, ph in fw["fields"]:
             values[name] = st.text_area(label, placeholder=ph, height=90,
                                         key=P + f"f_{fw_key}_{name}")
-        if st.button("✨ Build prompt", type="primary", key=P + "build"):
+        if st.button("Build prompt", type="primary", key=P + "build"):
             st.session_state[P + "prompt"] = core.build_prompt(fw_key, cat, values)
         prompt = st.session_state.get(P + "prompt")
         if prompt:
@@ -73,7 +79,7 @@ with tab_build:
             tname = st.text_input("Template name", key=P + "tname")
             tbody = st.text_area("Body — use {variables} for fill-ins", height=120,
                                  key=P + "tbody")
-            if st.button("💾 Save template", key=P + "tsave"):
+            if st.button("Save template", key=P + "tsave"):
                 try:
                     core.save_custom_template(tname, tbody, con=_con())
                     st.success(f"Saved '{tname}'.")
@@ -89,13 +95,13 @@ with tab_build:
                 var_vals[v] = st.text_input(f"{{{v}}}", key=P + f"cv_{sel}_{v}")
             c1, c2 = st.columns(2)
             with c1:
-                if st.button("✨ Fill template", key=P + "tfill"):
+                if st.button("Fill template", key=P + "tfill"):
                     filled = body
                     for v, val in var_vals.items():
                         filled = filled.replace("{" + v + "}", val)
                     st.session_state[P + "custom_out"] = filled
             with c2:
-                if st.button("🗑️ Delete template", key=P + "tdel"):
+                if st.button("Delete template", key=P + "tdel"):
                     core.delete_custom_template(sel, con=_con())
                     st.rerun()
             with st.expander("✏️ Edit this template"):
@@ -105,7 +111,7 @@ with tab_build:
                 ebody = st.text_area("Body — use {variables} for fill-ins",
                                      value=body, height=120,
                                      key=P + f"ebody_{sel}")
-                if st.button("💾 Save changes", key=P + f"tedit_{sel}"):
+                if st.button("Save changes", key=P + f"tedit_{sel}"):
                     try:
                         new_name = ename.strip()
                         if not new_name or not ebody.strip():
@@ -155,7 +161,7 @@ with tab_mask:
                 metrics = st.text_area("Sensitive metric names (one per line)",
                                        height=100, key=P + "metrics",
                                        placeholder="Net Profit Margin")
-            if st.button("🕵️ Mask", type="primary", key=P + "mask_go"):
+            if st.button("Mask", type="primary", key=P + "mask_go"):
                 masked, mapping = core.mask_text(
                     raw,
                     [s for s in staff.splitlines() if s.strip()],
@@ -174,7 +180,7 @@ with tab_mask:
                 st.caption("Mapping auto-saved to the central workspace DB — "
                            "the Unmask tab reads it back. The rows hold the "
                            "original names in plaintext on this machine only.")
-                if st.button("🧹 Clear Local Mask Dictionary (central DB)",
+                if st.button("Clear Local Mask Dictionary (central DB)",
                              key=P + "clear_map",
                              help="Permanently deletes the local {token: "
                                   "original} rows from the workspace DB."):
@@ -193,7 +199,7 @@ with tab_mask:
                 st.markdown("1. Switch to the **Mask** tab and mask a snippet first.\n"
                             "2. The mapping is saved locally on this machine.\n"
                             "3. Come back here to restore the AI's answer to real names.")
-            elif st.button("♻️ Restore original names", type="primary",
+            elif st.button("Restore original names", type="primary",
                            key=P + "unmask_go"):
                 st.session_state[P + "restored"] = core.unmask_text(ai_out, mapping)
             restored = st.session_state.get(P + "restored")
@@ -215,7 +221,7 @@ with tab_pack:
     with st.container(border=True):
         root = st.text_input("Local folder path", key=P + "root",
                              placeholder="/path/to/repo")
-        if st.button("📦 Pack context", type="primary", key=P + "pack_go"):
+        if st.button("Pack context", type="primary", key=P + "pack_go"):
             try:
                 md, stats = core.pack_repo(root)
                 st.session_state[P + "pack"] = (md, stats)

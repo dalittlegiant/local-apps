@@ -35,14 +35,20 @@ try:
 except Exception:
     pass  # running inside the suite launcher — page config owned by launcher.py
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("comms")
+except Exception:
+    pass
+
 P = "pdf7_"
 
-st.title("📄 Office Comms & PDF Toolkit")
+st.title("Office Comms & *PDF* Toolkit")
 st.caption("Routine communications, offline PDF surgery, and "
            "presentation-ready screenshots — 100% local.")
 
 tab_comms, tab_pdf, tab_beauty = st.tabs([
-    "💬 Comms Studio", "📑 PDF Toolkit", "✨ Screenshot Beautifier",
+    "Comms Studio", "PDF Toolkit", "Screenshot Beautifier",
 ])
 
 # ========================================================== TAB 1 ===
@@ -63,7 +69,7 @@ with tab_comms:
             values[name] = st.text_input(label, value=default,
                                          key=P + f"var_{tpl_key}_{name}")
 
-        if st.button("✨ Generate drafts", type="primary", key=P + "gen"):
+        if st.button("Generate drafts", type="primary", key=P + "gen"):
             st.session_state[P + "draft"] = core.render_comms(tpl_key, values)
 
     draft = st.session_state.get(P + "draft")

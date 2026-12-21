@@ -13,9 +13,16 @@ import streamlit as st
 
 import workspace_db
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("bi")
+except Exception:
+    pass
+
+
 P = "wsm_"  # session-state prefix: state is global across MPA pages
 
-st.header("💾 Workspace Data Manager")
+st.title("Workspace *Data* Manager")
 st.caption("One central database — `workspace_master.db` — holds the records "
            "of every storage-backed module. It auto-loads on startup and "
            "auto-saves on every edit.")
@@ -62,7 +69,7 @@ folder = st.text_input("Folder path", key=P + "link_folder",
                        placeholder=r"C:\Data\Workspace  or  /home/user/workspace")
 b1, b2 = st.columns(2)
 with b1:
-    if st.button("📁 Set linked folder", type="primary", key=P + "link_set"):
+    if st.button("Set linked folder", type="primary", key=P + "link_set"):
         try:
             eff = workspace_db.set_linked_folder(folder.strip())
             st.success(f"Linked. Database now lives at `{eff}`.")
@@ -70,7 +77,7 @@ with b1:
         except ValueError as e:
             st.error(f"⚠️ {e}")
 with b2:
-    if st.button("✖ Clear linked folder", key=P + "link_clear",
+    if st.button("Clear linked folder", key=P + "link_clear",
                  disabled=not linked):
         workspace_db.clear_linked_folder()
         st.success("Link cleared — back to the default location.")
@@ -94,7 +101,7 @@ st.markdown("Upload a backup `.db` file. It is validated first; the current "
             "database is automatically backed up beside itself before the "
             "restore replaces it.")
 up = st.file_uploader("Workspace backup (.db)", type=["db"], key=P + "up")
-if up and st.button("♻️ Restore from backup", type="primary", key=P + "go"):
+if up and st.button("Restore from backup", type="primary", key=P + "go"):
     try:
         con.close()
         installed = workspace_db.restore_bytes(up.getvalue())

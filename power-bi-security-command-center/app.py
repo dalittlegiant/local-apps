@@ -31,6 +31,12 @@ st.set_page_config(
     layout="wide",
 )
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("governance")
+except Exception:
+    pass
+
 
 # ============================================================ schema ==
 # Canonical column names used everywhere in the app.
@@ -317,7 +323,7 @@ for key, default in [
 st.sidebar.header("Navigate")
 page = st.sidebar.radio(
     "Go to",
-    ["🛠️ Workspace", "📖 How to Use"],
+    ["🛠️ Workspace", "How to Use"],
     key="nav_page",
     label_visibility="collapsed",
 )
@@ -484,7 +490,7 @@ if page == "📖 How to Use":
     render_docs()
     st.stop()
 
-st.title("🛡️ Power BI Security & Governance Command Center")
+st.title("Power BI Security & *Governance* Command Center")
 st.caption("Local-only RLS engine · delta tracking · access audit · query tool. Nothing leaves this machine.")
 
 
@@ -506,7 +512,7 @@ with st.expander("📁 Linked data folder", expanded=not linked_folder):
                                placeholder=r"C:\Governance\Data  or  /home/user/governance")
     b1, b2 = st.columns(2)
     with b1:
-        if st.button("🔗 Link folder", key="link_go"):
+        if st.button("Link folder", key="link_go"):
             try:
                 linked_folder = link_core.save_link(new_folder)
                 st.success(f"Linked: {linked_folder}")
@@ -514,7 +520,7 @@ with st.expander("📁 Linked data folder", expanded=not linked_folder):
             except ValueError as e:
                 st.error(f"⚠️ {e}")
     with b2:
-        if st.button("✖️ Unlink", key="link_clear", disabled=not linked_folder):
+        if st.button("Unlink", key="link_clear", disabled=not linked_folder):
             link_core.clear_link()
             linked_folder = None
             st.success("Folder unlinked.")
@@ -538,14 +544,14 @@ def _linked_status(slot_keys: list[str], reload_key: str) -> None:
         else:
             bits.append(f"⚪ `{stem}.*` — not found")
     st.caption("📁 Linked: `" + linked_folder + "`  ·  " + " · ".join(bits))
-    if st.button("🔄 Reload linked files", key=reload_key,
+    if st.button("Reload linked files", key=reload_key,
                  help="Re-read the linked folder so the latest file versions are used."):
         st.rerun()
 
 
 tab_rls, tab_delta, tab_audit, tab_query = st.tabs(
-    ["🔐 RLS Engine", "🔄 Delta Tracking", "📋 Access Audit & Gap Analysis",
-     "🔍 Access Query Tool"]
+    ["RLS Engine", "Delta Tracking", "Access Audit & Gap Analysis",
+     "Access Query Tool"]
 )
 
 
@@ -661,7 +667,7 @@ with tab_delta:
         new_src = link_core.pick_source("delta_new", new_up, linked_folder)
         delta_rules_src = link_core.pick_source("delta_rules", delta_rules_up, linked_folder)
 
-        if st.button("🔍 Compare", type="primary", key="delta_go"):
+        if st.button("Compare", type="primary", key="delta_go"):
             if not old_src or not new_src:
                 st.error("Please provide both the previous and the new HR list "
                          "(upload them or link a data folder above).")

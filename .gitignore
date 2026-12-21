@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-preview/
 venv/
 
 # Phase 3 privacy: local app data must never be committed

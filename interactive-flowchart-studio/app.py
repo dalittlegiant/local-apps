@@ -33,6 +33,12 @@ try:
 except Exception:
     pass  # running inside the suite launcher — page config owned by launcher.py
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("design")
+except Exception:
+    pass
+
 P = "fc8_"
 NODE_COLS = ["id", "label", "subtitle", "type", "desc"]
 EDGE_COLS = ["source", "target", "label"]
@@ -187,7 +193,7 @@ def _render_audit_card(audit: dict) -> None:
         st.markdown(f"- **{f['kind']}** — line {f['line']}: `{f['detail']}`")
 
 
-st.title("🔀 Interactive Flowchart Studio")
+st.title("Interactive *Flowchart* Studio")
 st.caption("Build decision trees, SOPs, and business-logic flows — preview "
            "them live, then export a standalone interactive HTML file anyone "
            "can open.")
@@ -195,8 +201,8 @@ st.caption("Build decision trees, SOPs, and business-logic flows — preview "
 st.text_input("Flowchart title", value="My Flowchart", key=P + "title")
 
 tab_edit, tab_preview, tab_export, tab_ai = st.tabs(
-    ["📝 Node & Edge Editor", "👁️ Live Preview", "📦 Export",
-     "🎨 AI HTML Studio"])
+    ["Node & Edge Editor", "Live Preview", "Export",
+     "AI HTML Studio"])
 
 # ========================================================== TAB 1 ===
 with tab_edit:
@@ -272,7 +278,7 @@ with tab_edit:
                                    placeholder="Yes / No / …")
             with q4:
                 st.write("")
-                if st.button("➕ Add", key=P + "qe_add"):
+                if st.button("Add", key=P + "qe_add"):
                     new = pd.DataFrame([{"source": qs, "target": qt,
                                          "label": ql}])
                     st.session_state[P + "edges"] = pd.concat(
@@ -392,7 +398,7 @@ with tab_preview:
                            "exports will open with your dragged layout.")
             cap1, cap2, cap3 = st.columns([1.4, 1, 2.6])
             with cap1:
-                if st.button("📌 Capture canvas positions",
+                if st.button("Capture canvas positions",
                              key=P + "cap_pos",
                              help="Reads the live node coordinates the "
                                   "viewer published and stores them, so "
@@ -403,7 +409,7 @@ with tab_preview:
                                                        if n else "empty")
                     st.rerun()
             with cap2:
-                if st.button("✖ Clear positions", key=P + "clr_pos",
+                if st.button("Clear positions", key=P + "clr_pos",
                              help="Forget captured positions — preview and "
                                   "exports return to auto-layout."):
                     st.session_state.pop(P + "positions", None)
@@ -469,23 +475,23 @@ with tab_export:
             c1, c2, c3, c4 = st.columns(4)
             with c1:
                 st.download_button(
-                    "🌐 Interactive HTML", safe_html,
+                    "Interactive HTML", safe_html,
                     f"{stem}.html", "text/html", key=P + "dl_html",
                     help="Self-contained read-only viewer for SharePoint — "
                          "no Python needed. Theme, panel position and legend "
                          "are baked in from your settings above.")
             with c2:
                 st.download_button(
-                    "📄 Interactive ASPX", safe_html,
+                    "Interactive ASPX", safe_html,
                     f"{stem}.aspx", "text/html", key=P + "dl_aspx",
                     help="Byte-identical to the .html — for legacy "
                          "enterprise portals, IIS and classic server pages.")
             with c3:
-                st.download_button("🧜 Mermaid (.mmd)",
+                st.download_button("Mermaid (.mmd)",
                                    core.to_mermaid(nodes, edges),
                                    f"{stem}.mmd", "text/plain", key=P + "dl_mmd")
             with c4:
-                st.download_button("🖼️ SVG (for PowerPoint)",
+                st.download_button("SVG (for PowerPoint)",
                                    core.to_svg(nodes, edges, title,
                                                opts["direction"], opts["gap_x"],
                                                opts["gap_y"],

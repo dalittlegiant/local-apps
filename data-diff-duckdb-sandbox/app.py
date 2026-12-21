@@ -38,6 +38,12 @@ try:
 except Exception:
     pass  # running inside the suite launcher — page config owned by launcher.py
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("bi")
+except Exception:
+    pass
+
 P = "dd5_"
 PREVIEW_LIMIT = 1000
 
@@ -341,11 +347,11 @@ def _export_buttons(preview, stem: str, key: str):
 
 
 # ==================================================================== UI
-st.title("🦆 Local SQL Sandbox & Dataset Diff Engine")
+st.title("Local SQL Sandbox & Dataset *Diff* Engine")
 st.caption("Inspect large local datasets and diff file versions — no Excel "
            "freezing, nothing leaves this machine.")
 
-tab_sql, tab_diff = st.tabs(["🔍 Profiler & SQL Runner", "⚖️ Version Diff Engine"])
+tab_sql, tab_diff = st.tabs(["Profiler & SQL Runner", "Version Diff Engine"])
 
 # ============================================================ TAB 1 ===
 with tab_sql:
@@ -547,7 +553,7 @@ with tab_sql:
                                         fn, data, mime = _full_export(
                                             res["sql"], "csv")
                                         st.download_button(
-                                            "💾 Save query_result.csv", data,
+                                            "Save query_result.csv", data,
                                             fn, mime, key=P + "dl_csv")
                             with e2:
                                 if st.button("⬇️ Full result as Parquet",
@@ -556,10 +562,10 @@ with tab_sql:
                                         fn, data, mime = _full_export(
                                             res["sql"], "parquet")
                                         st.download_button(
-                                            "💾 Save query_result.parquet",
+                                            "Save query_result.parquet",
                                             data, fn, mime, key=P + "dl_pq")
 
-            if st.button("🗑️ Clear all tables", key=P + "clear"):
+            if st.button("Clear all tables", key=P + "clear"):
                 _drop_all()
                 st.rerun()
     else:
@@ -644,7 +650,7 @@ with tab_diff:
         with st.container(border=True):
             keys = st.multiselect("Primary key column(s)", common_cols,
                                   default=[common_cols[0]], key=P + "keys")
-            if st.button("⚖️ Run diff", type="primary", key=P + "go"):
+            if st.button("Run diff", type="primary", key=P + "go"):
                 try:
                     st.session_state[P + "diff"] = core.diff_datasets(old, new,
                                                                      keys)

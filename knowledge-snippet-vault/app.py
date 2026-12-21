@@ -29,6 +29,12 @@ try:
 except Exception:
     pass  # running inside the suite launcher — page config owned by launcher.py
 
+try:
+    from suite_theme import inject_suite_theme
+    inject_suite_theme("ai")
+except Exception:
+    pass
+
 P = "kv11_"
 FENCE = {"DAX": "dax", "Power Query (M)": "powerquery", "Python": "python",
          "R": "r", "SQL": "sql"}
@@ -41,12 +47,12 @@ def _con():
     return st.session_state[P + "con"]
 
 
-st.title("📚 Knowledge & Snippet Vault")
+st.title("Knowledge & *Snippet* Vault")
 st.caption("Your local library for reusable code and study notes — LaTeX "
            "included. Records live in the central workspace database.")
 
 tab_snip, tab_notes, tab_search, tab_export = st.tabs(
-    ["💻 Code Snippets", "📝 Study Notes", "🔍 Search", "📦 Export"])
+    ["Code Snippets", "Study Notes", "Search", "Export"])
 
 # ========================================================== TAB 1 ===
 with tab_snip:
@@ -58,7 +64,7 @@ with tab_snip:
         s_ctx = st.text_area("Usage context / notes", key=P + "sx")
         s_tags = st.text_input("Tags (comma-separated)", key=P + "sg",
                                placeholder="dax, time-intelligence")
-        if st.button("💾 Save snippet", type="primary", key=P + "ssave"):
+        if st.button("Save snippet", type="primary", key=P + "ssave"):
             try:
                 core.add_snippet(_con(), s_title, s_lang, s_code, s_ctx, s_tags)
                 st.success("Snippet saved.")
@@ -93,7 +99,7 @@ with tab_snip:
                               key=P + f"rx_{rs['id']}")
             rg = st.text_input("Tags", value=rs["tags"] or "",
                                key=P + f"rg_{rs['id']}")
-            if st.button("💾 Save changes", type="primary",
+            if st.button("Save changes", type="primary",
                          key=P + f"rsv_{rs['id']}"):
                 core.update_snippet(_con(), rs["id"],
                                     {"title": rt, "language": rl,
@@ -128,10 +134,10 @@ with tab_snip:
             st.caption("Copy from the block above.")
             e1, e2 = st.columns([3, 1])
             with e1:
-                if st.button("✏️ Edit", key=P + f"se_{s['id']}"):
+                if st.button("Edit", key=P + f"se_{s['id']}"):
                     st.session_state[P + "edit_snip"] = s["id"]
             with e2:
-                if st.button("🗑️", key=P + f"sd_{s['id']}"):
+                if st.button("", key=P + f"sd_{s['id']}"):
                     core.delete_snippet(_con(), s["id"])
                     st.rerun()
             if st.session_state.get(P + "edit_snip") == s["id"]:
@@ -146,7 +152,7 @@ with tab_snip:
                                   key=P + f"ex_{s['id']}")
                 eg = st.text_input("Tags", value=s["tags"] or "",
                                    key=P + f"eg_{s['id']}")
-                if st.button("💾 Save", key=P + f"es_{s['id']}"):
+                if st.button("Save", key=P + f"es_{s['id']}"):
                     core.update_snippet(_con(), s["id"],
                                         {"title": et, "language": el,
                                          "code": ec, "context_notes": ex,
@@ -166,7 +172,7 @@ with tab_notes:
                               placeholder="# Bayes' rule\n\n$$P(A|B) = "
                                           "\\frac{P(B|A)P(A)}{P(B)}$$")
         n_tags = st.text_input("Tags (comma-separated)", key=P + "ng")
-        if st.button("💾 Save note", type="primary", key=P + "nsave"):
+        if st.button("Save note", type="primary", key=P + "nsave"):
             try:
                 core.add_note(_con(), n_title, n_body, n_tags)
                 st.success("Note saved.")
@@ -194,7 +200,7 @@ with tab_notes:
                                key=P + f"rnb_{rn['id']}")
             rng = st.text_input("Tags", value=rn["tags"] or "",
                                 key=P + f"rng_{rn['id']}")
-            if st.button("💾 Save changes", type="primary",
+            if st.button("Save changes", type="primary",
                          key=P + f"rnsv_{rn['id']}"):
                 core.update_note(_con(), rn["id"],
                                  {"title": rnt, "body_md": rnb,
@@ -218,10 +224,10 @@ with tab_notes:
             st.divider()
             e1, e2 = st.columns([3, 1])
             with e1:
-                if st.button("✏️ Edit", key=P + f"ne_{n['id']}"):
+                if st.button("Edit", key=P + f"ne_{n['id']}"):
                     st.session_state[P + "edit_note"] = n["id"]
             with e2:
-                if st.button("🗑️", key=P + f"nd_{n['id']}"):
+                if st.button("", key=P + f"nd_{n['id']}"):
                     core.delete_note(_con(), n["id"])
                     st.rerun()
             if st.session_state.get(P + "edit_note") == n["id"]:
@@ -231,7 +237,7 @@ with tab_notes:
                                   key=P + f"neb_{n['id']}")
                 eg = st.text_input("Tags", value=n["tags"] or "",
                                    key=P + f"neg_{n['id']}")
-                if st.button("💾 Save", key=P + f"nes_{n['id']}"):
+                if st.button("Save", key=P + f"nes_{n['id']}"):
                     core.update_note(_con(), n["id"],
                                      {"title": et, "body_md": eb, "tags": eg})
                     st.session_state.pop(P + "edit_note")
@@ -284,7 +290,7 @@ with tab_export:
             st.subheader("📭 Nothing to export yet")
             st.markdown("Save some **💻 Code Snippets** or **📝 Study Notes** first, "
                         "then pick them above to build a cheat sheet.")
-    elif (pick_s or pick_n) and st.button("📦 Build cheat sheet",
+    elif (pick_s or pick_n) and st.button("Build cheat sheet",
                                           type="primary", key=P + "xgo"):
         md = core.export_cheatsheet(
             [s for s in res["snippets"] if s["id"] in pick_s],

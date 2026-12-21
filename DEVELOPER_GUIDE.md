@@ -64,15 +64,32 @@ several tools belong together (`unified-data-studio`). Conventions:
    `unified-data-studio/` (the launcher), and each heavy-upload
    standalone app (e.g. `data-diff-duckdb-sandbox/`, 1000 MB). Config
    changes need a full server restart to take effect.
-7. Sidebar theme (launcher-owned CSS, injected once via `st.markdown(...,
-   unsafe_allow_html=True)`): emojis on the 5 pillar headers only —
-   `st.Page` items use no icon. Sub-item styling targets
-   `a[data-testid="stSidebarNavLink"]` with a `::before` colored dot;
-   per-pillar accents via CSS vars on
-   `ul[data-testid="stSidebarNavItems"] > div:nth-of-type(n)` (order must
-   match the section dict); hover/active get the accent underline
-   (`border-bottom`). Global suite CSS lives here too
-   (e.g. `.block-container { padding-top: 1.8rem }`).
+7. Suite theme "Periwinkle Prism" (V3, 2026-12-21): shared module
+   `suite_theme.py` — canonical copy in `unified-data-studio/`, byte-identical
+   copy in every standalone app dir (same convention as `workspace_db.py`).
+   Each entrypoint calls `inject_suite_theme("<pillar>")` fail-open right
+   after its guarded `st.set_page_config` (suite `pages/` call it at import
+   time with their own pillar; the launcher defaults to `bi`, home uses
+   `"home"`). Pillars: `bi` #2563EB, `governance` #059669, `design` #9333EA,
+   `comms` #EA580C, `ai` #DB2777. Every entrypoint `.streamlit/config.toml`
+   also carries the `[theme]` block (primaryColor/textColor #09090B,
+   backgroundColor #FFFFFF, secondaryBackgroundColor #F2F4FA, font
+   "sans serif") beside the privacy lockdown. Design rules: gallery-white
+   canvas with periwinkle/lavender peripheral washes (pillar tint lower-left,
+   counter-aura top-right behind one 148px iridescent blob motif from
+   `unified-data-studio/assets/`, base64-injected, fail-open if missing);
+   light pill sidebar with elevated white active pill and per-pillar dots
+   via `ul[data-testid="stSidebarNavItems"] > div:nth-of-type(n)` (section
+   order in the launcher dict must stay in sync; the Home section is not a
+   nav-items div); black pill primary CTAs; capsule tabs; 20px cards;
+   titles are tight-tracked grotesque with one italic-serif accent word via
+   Markdown `*word*` in `st.title`, no leading emoji; tab/button labels are
+   plain text (no emoji). Home page `pages/home.py` is the default landing
+   (hero + pillar sections + stretched-link tool cards) and registers its
+   page map in `st.session_state["_dds_page_map"]`. Motion is rerun-safe:
+   160–240ms transitions, 120ms-delayed stale-dimming, page-enter on the
+   main container only, `prefers-reduced-motion` respected. 100% local:
+   system fonts only, blob PNGs are committed local assets, zero CDN.
 
 ## UI polish conventions
 

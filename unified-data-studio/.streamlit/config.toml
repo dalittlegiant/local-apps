@@ -12,3 +12,12 @@ maxUploadSize = 1000
 # Bind loopback only — never expose the local server (and its in-memory
 # company data) to other machines on the same Wi-Fi/LAN.
 address = "127.0.0.1"
+
+[theme]
+# Dav Data Studio suite theme (see suite_theme.py) — neutral ink primary,
+# porcelain surfaces; the obsidian sidebar rail is CSS-scoped, never here.
+primaryColor = "#09090B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F4FA"
+textColor = "#09090B"
+font = "sans serif"
